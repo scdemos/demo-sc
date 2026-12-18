@@ -41,7 +41,9 @@ function buildCard(loc, index, config) {
     const open = config.open ? `${config.open} · ${loc.hours}` : loc.hours;
     article.append(createTag('p', { class: 'locations-open' }, open));
   }
-  article.append(createTag('h3', { id: `loc-${loc.id}-title` }, loc.name));
+  // Structured Content houses have their own page: link the name to it
+  const name = loc.path ? createTag('a', { href: loc.path }, loc.name) : loc.name;
+  article.append(createTag('h3', { id: `loc-${loc.id}-title` }, name));
   const address = [loc.street, [loc.city, [loc.state, loc.postcode].filter(Boolean).join(' ')].filter(Boolean).join(', ')]
     .filter(Boolean).join(', ');
   article.append(createTag('address', {}, address));

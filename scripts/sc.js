@@ -23,7 +23,7 @@ export const toDataPath = (path) => path.replace(PAGE_RE, '/$1/data/$2/$3');
 
 const cache = new Map();
 
-/** Strip the extension and query so an author can link `/en/content/offers` or `.json`. */
+/** Strip the extension and query so an author can link `/en/data/collections/offers` or `.json`. */
 export function toEntryPath(href) {
   const { pathname } = new URL(href, window.location.href);
   return toDataPath(pathname.replace(/\.(json|html|plain\.html)$/, ''));
@@ -116,7 +116,8 @@ async function eventRow({ path, data }) {
     summary: data.summary,
     online: data.online ? 'true' : '',
     housePath: house ? toPagePath(house.path) : '',
-    house: h.name || '',
+    // the events block reads "Online" in the place slot as a virtual event
+    house: data.online ? 'Online' : h.name || '',
     city: h.city || '',
     street: h.street || '',
     cityLine: h.city ? `${h.city}, ${h.state || ''} ${h.postcode || ''}`.trim() : '',
