@@ -255,15 +255,40 @@ async function stepPublish(ctx, inputs) {
 
 /* ---------- index ---------- */
 
+/** Starts the page index job and waits for it to stop (a few minutes at most). */
+async function pageIndex(ctx) {
+  const job = await call(ctx, 'POST', `${ADMIN}/index/${ctx.org}/${ctx.site}/main/*`, JSON.stringify({ paths: ['/*'] }), 'application/json');
+  log(`index   page index job: ${job.status}`);
+  if (!job.ok) {
+    ctx.failures.push(`page index job ${job.status} ${job.headers.get('x-error') || ''}`.trim());
+    return;
+  }
+  const self = (await job.json().catch(() => ({})))?.links?.self;
+  if (!self) return;
+  for (let i = 0; i < 60; i += 1) {
+    await sleep(5000);
+    const state = (await getJson(ctx, self))?.state;
+    if (state === 'stopped') {
+      log('index   page index job: done');
+      return;
+    }
+  }
+  log('index   page index job: still running, continuing');
+}
+
 async function stepIndex(ctx, inputs) {
   const p = ctx.plan || await plan(ctx, inputs);
   const docs = [...p.entries, ...p.scData].map((x) => x.replace(/^\//, ''));
+  if (ctx.dryRun) {
+    log(`index   would run the page index job, then rebuild and reindex ${docs.length} documents per tier`);
+    return;
+  }
+  // The page index job also refreshes the SC index for every page it sees, and an entry's page
+  // shares the entry's path, so it would replace the entry's data with the page. Run it first,
+  // then index the SC documents by their .json paths.
+  await pageIndex(ctx);
   for (const tier of ctx.tiers) {
     const url = `${SC_API}/${tier}/${ctx.org}/${ctx.site}/query.json`;
-    if (ctx.dryRun) {
-      log(`index   ${tier}: would rebuild and reindex ${docs.length} documents`);
-      continue;
-    }
     const rebuilt = await call(ctx, 'POST', url);
     log(`index   ${tier} rebuild: ${rebuilt.status}`);
     if (!rebuilt.ok) ctx.failures.push(`sc index rebuild ${tier}`);
@@ -274,11 +299,6 @@ async function stepIndex(ctx, inputs) {
       log(`index   ${tier} reindex ${Math.min(i + 50, docs.length)}/${docs.length}: ${resp.status} total=${body.total ?? '?'}`);
       if (!resp.ok) ctx.failures.push(`sc reindex ${tier}`);
     }
-  }
-  if (!ctx.dryRun) {
-    const job = await call(ctx, 'POST', `${ADMIN}/index/${ctx.org}/${ctx.site}/main/*`, JSON.stringify({ paths: ['/*'] }), 'application/json');
-    log(`index   page index job: ${job.status}`);
-    if (!job.ok) ctx.failures.push(`page index job ${job.status} ${job.headers.get('x-error') || ''}`.trim());
   }
 }
 
