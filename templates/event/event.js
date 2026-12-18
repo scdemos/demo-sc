@@ -1,6 +1,6 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { createTag, formatDate } from '../../scripts/shared.js';
-import { getEntry, formatTime, toPagePath } from '../../scripts/sc.js';
+import { getEntry, formatTime } from '../../scripts/sc.js';
 
 const FIELDS = [
   ['date', 'Date'],
@@ -9,14 +9,14 @@ const FIELDS = [
   ['type', 'Type'],
 ];
 
-/** Structured Content events reference their house by path: resolve it to a link. */
-async function resolveHouse() {
-  const path = getMetadata('house');
-  if (!path?.startsWith('/')) return null;
-  const house = await getEntry(path);
-  if (!house) return null;
-  const { name, city } = house.data;
-  return createTag('a', { href: toPagePath(house.path) }, [name, city].filter(Boolean).join(', '));
+/** Structured Content events reference their venue (a location entry) by path: resolve it to a link. */
+async function resolveVenue() {
+  const path = getMetadata('venue') || getMetadata('house');
+  if (!path?.startsWith('/') || path.startsWith('//')) return null;
+  const venue = await getEntry(path);
+  if (!venue) return null;
+  const { name, city } = venue.data;
+  return createTag('a', { href: venue.path }, [name, city].filter(Boolean).join(', '));
 }
 
 export default async function init(root = document) {
@@ -25,9 +25,9 @@ export default async function init(root = document) {
   const hero = main?.querySelector('.hero');
   if (!hero || main.querySelector('.event-meta')) return;
 
-  const house = getMetadata('location') ? null : await resolveHouse();
+  const venue = getMetadata('location') ? null : await resolveVenue();
   const items = FIELDS.map(([key, label]) => {
-    const value = key === 'location' && house ? house : getMetadata(key);
+    const value = key === 'location' && venue ? venue : getMetadata(key);
     if (!value) return null;
     let content = key === 'time' ? formatTime(value) : value;
     if (key === 'date') {

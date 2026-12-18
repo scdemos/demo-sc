@@ -41,7 +41,7 @@ function buildCard(loc, index, config) {
     const open = config.open ? `${config.open} · ${loc.hours}` : loc.hours;
     article.append(createTag('p', { class: 'locations-open' }, open));
   }
-  // Structured Content houses have their own page: link the name to it
+  // Structured Content locations have their own page: link the name to it
   const sitePath = /^\/(?!\/)/.test(loc.path || '') ? loc.path : '';
   const name = sitePath ? createTag('a', { href: sitePath }, loc.name) : loc.name;
   article.append(createTag('h3', { id: `loc-${loc.id}-title` }, name));

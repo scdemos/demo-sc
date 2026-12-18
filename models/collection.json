@@ -23,14 +23,9 @@
         },
         "type": {
           "type": "string",
-          "title": "Entry type",
-          "enum": [
-            "house",
-            "event",
-            "offer",
-            "story"
-          ],
-          "description": "Every item must be this type"
+          "title": "Type",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The schema of the entries, like location, event, offer or story"
         },
         "items": {
           "type": "array",
@@ -40,7 +35,7 @@
           "items": {
             "type": "string",
             "title": "Entry",
-            "pattern": "^/[a-z]{2}/(houses|events|offers|stories)/[a-z0-9]+(-[a-z0-9]+)*$"
+            "pattern": "^/[a-z]{2}/[a-z][a-z0-9-]*/[a-z0-9]+(-[a-z0-9]+)*$"
           }
         }
       }

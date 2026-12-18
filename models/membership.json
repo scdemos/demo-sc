@@ -17,6 +17,13 @@
           "title": "Program name",
           "maxLength": 40
         },
+        "currencySymbol": {
+          "type": "string",
+          "title": "Currency symbol",
+          "maxLength": 4,
+          "default": "$",
+          "description": "Shown before prices, like $ or €"
+        },
         "tagline": {
           "type": "string",
           "title": "Tagline",
@@ -90,11 +97,9 @@
                   "currency": {
                     "type": "string",
                     "title": "Currency",
-                    "enum": [
-                      "USD"
-                    ],
                     "default": "USD",
-                    "description": "Membership is sold in the US store only; the web template shows $."
+                    "description": "ISO code, like USD or EUR",
+                    "pattern": "^[A-Z]{3}$"
                   }
                 },
                 "required": [

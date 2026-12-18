@@ -2,16 +2,16 @@
 <html>
 <head>
   {{#data}}
-  <title>{{title}} | Frescopa</title>
+  <title>{{title}}</title>
   <meta name="description" content="{{summary}}">
   <meta name="template" content="event">
   <meta name="date" content="{{date}}">
   <meta name="time" content="{{time}}">
   <meta name="type" content="{{type}}">
-  <meta name="house" content="{{house}}">
+  {{#location}}<meta name="venue" content="{{location}}">{{/location}}
   {{#online}}<meta name="location" content="Online">{{/online}}
-  <meta name="keywords" content="events, {{type}}, Experiences">
-  {{#image}}<meta name="image" content="https://main--demo-sc--scdemos.aem.page/en/events/{{src}}">{{/image}}
+  <meta name="keywords" content="events, {{type}}">
+  {{#image}}<meta name="image" content="{{src}}">{{/image}}
   {{/data}}
 </head>
 <body>
@@ -20,7 +20,7 @@
     {{#data}}
     <div>
       <div class="hero">
-        {{#image}}<div><div><picture><img src="https://main--demo-sc--scdemos.aem.page/en/events/{{src}}" alt="{{alt}}"></picture></div></div>{{/image}}
+        {{#image}}<div><div><picture><img src="{{src}}" alt="{{alt}}"></picture></div></div>{{/image}}
         <div>
           <div>
             <p>{{type}}</p>

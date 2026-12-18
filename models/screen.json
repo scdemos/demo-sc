@@ -11,10 +11,22 @@
     "data": {
       "type": "object",
       "title": "Screen",
-      "required": ["title", "sections"],
+      "required": [
+        "title",
+        "sections"
+      ],
       "properties": {
-        "title": { "type": "string", "title": "Screen title", "maxLength": 40 },
-        "greeting": { "type": "string", "title": "Greeting", "maxLength": 80, "description": "Shown at the top, like Good morning" },
+        "title": {
+          "type": "string",
+          "title": "Screen title",
+          "maxLength": 40
+        },
+        "greeting": {
+          "type": "string",
+          "title": "Greeting",
+          "maxLength": 80,
+          "description": "Shown at the top, like Good morning"
+        },
         "sections": {
           "type": "array",
           "title": "Sections",
@@ -23,28 +35,50 @@
           "items": {
             "type": "object",
             "title": "Section",
-            "required": ["component", "source"],
+            "required": [
+              "component",
+              "source"
+            ],
             "properties": {
               "component": {
                 "type": "string",
                 "title": "Component",
-                "enum": ["hero", "carousel", "list", "tiers", "faq", "updates"],
+                "enum": [
+                  "hero",
+                  "carousel",
+                  "list",
+                  "tiers",
+                  "faq",
+                  "updates"
+                ],
                 "description": "hero: one big card. carousel: swipeable cards. list: rows. tiers: membership tiers. faq: questions. updates: news feed."
               },
-              "title": { "type": "string", "title": "Section title", "maxLength": 60 },
+              "title": {
+                "type": "string",
+                "title": "Section title",
+                "maxLength": 60
+              },
               "source": {
                 "type": "string",
                 "title": "Content",
-                "pattern": "^/[a-z]{2}/(data|houses|events|offers|stories)/[a-z0-9/-]+$",
+                "pattern": "^/[a-z]{2}/[a-z0-9][a-z0-9/-]*$",
                 "description": "An entry or a collection, like /en/offers/member-week or /en/data/collections/events"
               },
-              "limit": { "type": "integer", "title": "Show at most", "minimum": 1, "maximum": 20 }
+              "limit": {
+                "type": "integer",
+                "title": "Show at most",
+                "minimum": 1,
+                "maximum": 20
+              }
             }
           }
         }
       }
     }
   },
-  "required": ["metadata", "data"],
+  "required": [
+    "metadata",
+    "data"
+  ],
   "additionalProperties": false
 }

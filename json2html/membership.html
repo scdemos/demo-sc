@@ -2,7 +2,7 @@
 <html>
 <head>
   {{#data}}
-  <title>{{name}} membership | Frescopa</title>
+  <title>{{name}}</title>
   <meta name="description" content="{{lead}}">
   <meta name="keywords" content="membership, {{name}}{{#tiers}}, {{name}}{{/tiers}}">
   {{/data}}
@@ -32,7 +32,7 @@
         <div><div>
           {{#badge}}<p>{{badge}}</p>{{/badge}}
           <h3>{{name}}</h3>
-          <p>{{#price.monthly}}<strong>${{price.monthly}}</strong>/mo{{#price.yearly}} or ${{price.yearly}}/yr{{/price.yearly}}{{/price.monthly}}{{^price.monthly}}<strong>Free</strong>{{/price.monthly}}</p>
+          <p>{{#price.monthly}}<strong>{{currencySymbol}}{{price.monthly}}</strong>/mo{{#price.yearly}} or {{currencySymbol}}{{price.yearly}}/yr{{/price.yearly}}{{/price.monthly}}{{^price.monthly}}<strong>Free</strong>{{/price.monthly}}</p>
           <p>{{summary}}</p>
           <ul>{{#perks}}<li>{{.}}</li>{{/perks}}</ul>
           {{#cta}}{{#badge}}<p><strong><a href="{{url}}">{{label}}</a></strong></p>{{/badge}}{{^badge}}<p><em><a href="{{url}}">{{label}}</a></em></p>{{/badge}}{{/cta}}

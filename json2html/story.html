@@ -2,13 +2,13 @@
 <html>
 <head>
   {{#data}}
-  <title>{{title}} | Frescopa Journal</title>
+  <title>{{title}}</title>
   <meta name="description" content="{{teaser}}">
   <meta name="author" content="{{author.name}}">
   <meta name="date" content="{{date}}">
   <meta name="keywords" content="{{#tags}}{{.}}, {{/tags}}Stories">
   <meta name="template" content="article">
-  {{#image}}<meta name="image" content="https://main--demo-sc--scdemos.aem.page/en/stories/{{src}}">{{/image}}
+  {{#image}}<meta name="image" content="{{src}}">{{/image}}
   {{/data}}
 </head>
 <body>
@@ -28,7 +28,7 @@
     </div>
     {{#image}}
     <div>
-      <picture><img src="https://main--demo-sc--scdemos.aem.page/en/stories/{{src}}" alt="{{alt}}"></picture>
+      <picture><img src="{{src}}" alt="{{alt}}"></picture>
       {{#caption}}<p><em>{{caption}}</em></p>{{/caption}}
       <div class="section-metadata"><div><div>style</div><div>cover, tight</div></div></div>
     </div>

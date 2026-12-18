@@ -44,11 +44,11 @@
           "title": "End time",
           "format": "time"
         },
-        "house": {
+        "location": {
           "type": "string",
-          "title": "House",
-          "pattern": "^/[a-z]{2}/houses/[a-z0-9]+(-[a-z0-9]+)*$",
-          "description": "The House this happens at, like /en/houses/new-york. Leave empty for online events."
+          "title": "Location",
+          "pattern": "^/[a-z]{2}/locations/[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Where this happens, like /en/locations/new-york. Leave empty for online events."
         },
         "online": {
           "type": "boolean",

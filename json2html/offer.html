@@ -2,11 +2,11 @@
 <html>
 <head>
   {{#data}}
-  <title>{{title}} | Frescopa offers</title>
+  <title>{{title}}</title>
   <meta name="description" content="{{summary}}">
   <meta name="breadcrumb-title" content="{{title}}">
-  <meta name="keywords" content="offers, {{#audience}}{{.}}, {{/audience}}Frescopa">
-  {{#image}}<meta name="image" content="https://main--demo-sc--scdemos.aem.page/en/offers/{{src}}">{{/image}}
+  <meta name="keywords" content="offers, {{#audience}}, {{.}}{{/audience}}">
+  {{#image}}<meta name="image" content="{{src}}">{{/image}}
   {{/data}}
 </head>
 <body>
@@ -15,7 +15,7 @@
     {{#data}}
     <div>
       <div class="hero ink">
-        {{#image}}<div><div><picture><img src="https://main--demo-sc--scdemos.aem.page/en/offers/{{src}}" alt="{{alt}}"></picture></div></div>{{/image}}
+        {{#image}}<div><div><picture><img src="{{src}}" alt="{{alt}}"></picture></div></div>{{/image}}
         <div>
           <div>
             <p>{{#eyebrow}}{{eyebrow}}{{/eyebrow}}{{^eyebrow}}{{#badge}}{{label}}{{/badge}}{{/eyebrow}}</p>

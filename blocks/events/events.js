@@ -4,7 +4,7 @@ import { createTag } from '../../scripts/shared.js';
 import { loadRows, toEntryPath } from '../../scripts/sc.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/;
-const CONFIG_KEYS = ['source', 'house', 'cta', 'filter', 'filter-label', 'count', 'empty'];
+const CONFIG_KEYS = ['source', 'location', 'house', 'cta', 'filter', 'filter-label', 'count', 'empty'];
 
 const format = (str, vars) => str.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 
@@ -175,7 +175,7 @@ function buildFilter(block, list, built, config) {
 }
 
 /**
- * Turns the rows of a sheet (date, path, title, house, time, price, city) into the same cells an
+ * Turns the rows of a sheet or SC collection (date, path, title, place, time, price, city) into the same cells an
  * author would type, so both sources share one rendering path.
  */
 function rowToCells(row, cta) {
@@ -183,7 +183,7 @@ function rowToCells(row, cta) {
   const content = createTag('div');
   const heading = createTag('h2');
   heading.append(createTag('a', { href: row.path }, row.title));
-  const meta = [row.house, row.time, row.price].filter(Boolean).join(' · ');
+  const meta = [row.place || row.house, row.time, row.price].filter(Boolean).join(' · ');
   content.append(heading, createTag('p', {}, meta));
   if (cta) {
     const p = createTag('p');
@@ -203,12 +203,13 @@ const isLocalPath = (value) => {
 };
 
 async function loadSource(config) {
-  // `house: self` lists only the events at the house page being viewed
-  const house = config.house === 'self' ? window.location.pathname : config.house;
+  // `location: self` lists only the events at the location page being viewed (`house` is the older name)
+  const at = config.location || config.house;
+  const place = at === 'self' ? window.location.pathname : at;
   const data = await loadRows(config.source);
   return data
     .filter((row) => DATE_RE.test(row.date || '') && isLocalPath(row.path) && row.title)
-    .filter((row) => !house || toEntryPath(row.housePath || '/') === toEntryPath(house))
+    .filter((row) => !place || toEntryPath(row.placePath || row.housePath || '/') === toEntryPath(place))
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((row) => rowToCells(row, config.cta));
 }

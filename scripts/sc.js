@@ -11,18 +11,12 @@
  * page (collections, app screens) lives under `/en/data/`.
  */
 
-const TYPES = 'houses|events|offers|stories';
-const LEGACY_RE = new RegExp(`^/([a-z]{2})/data/(${TYPES})/([^/]+)$`);
-
-/** An entry's page path. Maps the older `/en/data/offers/x` form to `/en/offers/x`. */
-export const toPagePath = (path) => path.replace(LEGACY_RE, '/$1/$2/$3');
-
 const cache = new Map();
 
 /** Strip the extension and query so an author can link `/en/offers/x` or `/en/offers/x.json`. */
 export function toEntryPath(href) {
   const { pathname } = new URL(href, window.location.href);
-  return toPagePath(pathname.replace(/\.(json|html|plain\.html)$/, ''));
+  return pathname.replace(/\.(json|html|plain\.html)$/, '');
 }
 
 /** Fetch one SC document. Returns `{ path, schema, title, data }`, or null. */
@@ -78,10 +72,10 @@ export function formatTime(time) {
 
 /* Row mappers: SC entry → the flat row shape the listing blocks already understand. */
 
-function houseRow({ path, data }) {
+function locationRow({ path, data }) {
   return {
     id: slug(path),
-    path: toPagePath(path),
+    path: path,
     name: data.name,
     neighbourhood: data.neighbourhood,
     city: data.city,
@@ -100,10 +94,11 @@ function houseRow({ path, data }) {
 }
 
 async function eventRow({ path, data }) {
-  const house = data.house ? await getEntry(data.house) : null;
-  const h = house?.data || {};
+  const ref = data.location || data.house;
+  const place = ref ? await getEntry(ref) : null;
+  const h = place?.data || {};
   return {
-    path: toPagePath(path),
+    path,
     title: data.title,
     type: data.type,
     date: data.date,
@@ -111,12 +106,12 @@ async function eventRow({ path, data }) {
     price: data.price,
     summary: data.summary,
     online: data.online ? 'true' : '',
-    housePath: house ? toPagePath(house.path) : '',
+    placePath: place ? place.path : '',
     // the events block reads "Online" in the place slot as a virtual event
-    house: data.online ? 'Online' : h.name || '',
+    place: data.online ? 'Online' : h.name || '',
     city: h.city || '',
     street: h.street || '',
-    cityLine: h.city ? `${h.city}, ${h.state || ''} ${h.postcode || ''}`.trim() : '',
+    cityLine: [h.city, [h.state, h.postcode].filter(Boolean).join(' ')].filter(Boolean).join(', '),
     cta: data.cta?.label || '',
     ctaUrl: data.cta?.url || '',
     image: mediaUrl(path, data.image?.src),
@@ -128,8 +123,8 @@ function offerRow({ path, data }) {
   const price = data.price || {};
   return {
     id: slug(path),
-    path: toPagePath(path),
-    url: data.destination || toPagePath(path),
+    path: path,
+    url: data.destination || path,
     title: data.title,
     summary: data.summary,
     audience: join(data.audience),
@@ -152,8 +147,8 @@ function offerRow({ path, data }) {
 function storyRow({ path, data }) {
   return {
     id: slug(path),
-    path: toPagePath(path),
-    url: toPagePath(path),
+    path: path,
+    url: path,
     title: data.title,
     summary: data.teaser,
     category: data.category,
@@ -167,13 +162,13 @@ function storyRow({ path, data }) {
 }
 
 const MAPPERS = {
-  house: houseRow, event: eventRow, offer: offerRow, story: storyRow,
+  location: locationRow, event: eventRow, offer: offerRow, story: storyRow,
 };
 
 /** Map any SC entry to a flat row (unknown schemas pass their data through). */
 export async function toRow(entry) {
   const map = MAPPERS[entry.schema];
-  return map ? map(entry) : { path: toPagePath(entry.path), ...entry.data };
+  return map ? map(entry) : { path: entry.path, ...entry.data };
 }
 
 /**
