@@ -1,6 +1,6 @@
 ---
 name: customer-demo
-description: Turn the scdemos/demo base site into a fully baked, customer-branded AEM Edge Delivery demo from just a customer URL or domain. Attaches to the scdemos/<slug> site created in CloneIt (own repo), applies the brand, maps pages onto the base block library, imports content, bakes in demo features and QA-checks against the original. Use whenever someone says "demo <domain>", "demo for <customer>", "create a demo for <url>", "customer demo", "make a demo like <url>", or runs /customer-demo. A bare domain or deep link (e.g. "acme.com" or "acme.com/institutional/us/en") is enough. Works for any customer site.
+description: Turn the scdemos/demo base site (or scdemos/demo-sc, which adds Structured Content shared by the site and a companion app) into a fully baked, customer-branded AEM Edge Delivery demo from just a customer URL or domain. Attaches to the scdemos/<slug> site created in CloneIt (own repo), applies the brand, maps pages onto the base block library, imports content, bakes in demo features and QA-checks against the original. Use whenever someone says "demo <domain>", "demo for <customer>", "create a demo for <url>", "customer demo", "make a demo like <url>", or runs /customer-demo. A bare domain or deep link (e.g. "acme.com" or "acme.com/institutional/us/en") is enough. Works for any customer site.
 ---
 
 # Customer Demo Factory
@@ -20,7 +20,7 @@ martech, dark mode, sidekick plugins, CloneIt, the demo walkthrough, and preflig
 The SC provides **only the customer URL**, in any form: `https://www.x.com/a/b`,
 `www.x.com/a/b`, `x.com/a/b`, or the bare domain `x.com`. Normalize it to `https://` and
 follow redirects. Ignore extra words such as "demo", "for", "please" or "create". Derive everything else yourself and do **not**
-ask. **The demo site is the repo you're running in**: read `git remote get-url origin` → `scdemos/<slug>`. An explicit `slug=<site>` in the prompt overrides it. Only when you run from the base `scdemos/demo` (or outside a repo) with no `slug=`, ask once which demo to customize.
+ask. **The demo site is the repo you're running in**: read `git remote get-url origin` → `scdemos/<slug>`. An explicit `slug=<site>` in the prompt overrides it. Only when you run from a base, `scdemos/demo` or `scdemos/demo-sc` (or outside a repo), with no `slug=`, ask once which demo to customize; never customize a base itself.
 
 **Everything lives in the `scdemos` space**, next to the base (`scdemos/demo`). This keeps
 every customer demo in one place for tracking, observability and accounting. Never create
@@ -34,7 +34,16 @@ a demo in a personal account or in another org.
 | Preview | `https://main--<slug>--scdemos.aem.page/` | |
 | Page scope | Real pages only (F1), same slugs. **Always:** the SC's URL (home of the demo) and every top-nav page. **Plus what they depend on:** pages their CTAs and forms lead to (contact, thank-you), the footer's legal pages (privacy, terms, disclaimer) and one page per distinct template (article, event, product, fund). Typically 8–15. Above 20, don't ask: keep the first 20 by that priority (SC's URL, top nav in nav order, CTA/form targets, legal, one per template), record the rest in run.json `deferred`, and list them in the handoff. Never invent pages. | |
 | Locale | From the URL path | `en` |
+| Content mode | **Structured Content** when the repo has `sc.setup.json` (created from the `demo-sc` template), unless the prompt says `content=pages`; otherwise **pages only**. See `references/structured-content.md` | Structured Content |
 | Customer name | From `og:site_name`, otherwise the `<title>` brand, otherwise the domain | `Acme Investments` |
+
+**Structured Content mode** (the content type, not the SC) keeps repeated page types (hotels,
+offers, events, articles, products) as Structured Content entries that render the website's detail
+pages and feed the companion app, and keeps one-off pages as pages. Invoke it with the same prompt
+in a demo created from `demo-sc`; `content=structured` or "structured content" in the prompt asks
+for it, and on a repo without `sc.setup.json` the run says the demo must be created from the
+`demo-sc` template and goes on with pages only. In this mode follow `references/structured-content.md`
+in phases 3, 5, 7, 9, 10 and the handoff, on top of the steps below.
 
 Announce the derived values in **one line**, together with what the run will do (P8):
 "Building the demo in `scdemos/<slug>`: I'll commit and push there, write its DA site and preview it.
@@ -109,6 +118,7 @@ automated checks: `scripts/doctor.mjs` (site health) and `scripts/lint-content.m
 - `scripts/admin.mjs`: AEM Admin API without a browser: preview, publish, unpublish, unindex, code sync, status, config.
 - `scripts/browser/site-tab.js`: DA + AEM Admin API from the signed-in da.live tab (no tokens): whoami, list, move, bulk preview/publish/unpublish, status, code sync, base backup.
 - `scripts/browser/design.js` / `inventory.js`: in-page probes (design analysis; fidelity inventory) used by `scrape.mjs` / `capture.mjs` and runnable in the integrated browser.
+- `references/structured-content.md`: **Structured Content mode**: when it applies, page vs Structured Content per page type, mapping onto the base types, entries/collections/profile/app screens, `tools/sc-setup`, app QA and handoff.
 - `references/ema-brief.md`: **EMA as the migration engine** (phase 3c): guardrails, the first message, the review loop, bringing code and content home.
 - `scripts/ema-message-check.mjs`: checks a message before it goes to EMA (replay triggers, publish requests, other sites); `--next` picks the next held message.
 - `scripts/ema-pull.mjs`: splits EMA `download_files` output back into repo files, byte-checked; site code only, protected files refused.
@@ -436,6 +446,10 @@ For each section of each page, run `identify-page-structure` on the scrape. Then
 | 7 | **Template** | A whole page type has its own structure: article, fund detail, event. | `templates/<name>/` + `Template` metadata |
 | 8 | **Global feature / plugin** | Cross-cutting behavior configured by metadata, loaded lazily or delayed. | Consent manager, analytics, chat |
 
+In Structured Content mode, a page type that repeats with the same fields (3+ pages: hotels,
+offers, events, articles) maps to a **Structured Content type** instead of a template (level 7): see
+`references/structured-content.md`. Its listing page stays a page.
+
 Decision rules:
 - **Repeated content becomes a fragment.** A section that appears on 2+ pages (from
   `repeats.json`, or the same band you'd otherwise write twice) is authored **once** as
@@ -492,7 +506,8 @@ in the base so the next demo starts with them. Do this **after** the demo is sig
    `gh pr create`; the SC decides on merging.
 
 ### 7. Content · P4
-First run 7a (below). At the end of this phase, republish every content page so that the query index fills (inventory S4).
+First run 7a (below). In Structured Content mode also write the entries, collections, site profile
+and app screens, retire the base's, and run `tools/sc-setup --tier preview` (live only after the gates; `references/structured-content.md`). At the end of this phase, republish every content page so that the query index fills (inventory S4).
 Keep the first section substantive. EDS loads only the first section eagerly, so a section holding just a title pushes LCP into a lazy section (−10 Performance in the pilot). Put the `page-title` heading together with the lead copy or image, or start with a hero.
 - Write the **fragments first** (`/fragments/<name>` for every repeated section from phase 5), then
   each page with `da_create_source`, using real customer copy from discovery and images from
@@ -622,6 +637,8 @@ After the third pass a page that still fails is **not** shipped silently: mark i
 run state with its failing checks, and **keep going** with the other pages and phases (don't wait).
 The handoff ends with one list of these pages, each with the SC's options (fix scope, accept with an
 `SC:` waiver, or drop the page).
+- **Structured Content mode:** the app check and the first-response HTML check in
+  `references/structured-content.md` (QA additions), and `sc-setup --steps verify` on preview (live after publishing).
 - **Health first:** `node $S/health.mjs` (scope from run.json, base from the dev server) must pass
   before any by-eye pass: blocks loaded, no broken images, no script errors or 4xx, no sideways
   scrolling at 390 px (it names the overflowing section and element), one H1.
@@ -837,6 +854,8 @@ Generate it from `.customer-demo/run.json` (scope vs done, retries, waivers, fai
 - Manual follow-ups, which should be few: any brand sign-off, and an admin adding the repo to
   Code Sync only if code still isn't served.
 - The demo walkthrough link.
+- In Structured Content mode: which page types are Structured Content and why, the app link
+  (`https://scdemos.github.io/frescopa-sc-app/?site=scdemos/<slug>`) and editor links for one entry per type.
 
 ### 11. Retro (every run, after handoff) (P10)
 Append to the run's report (`references/pilot-reports/<slug>-<yyyy-mm>.md`; this folder is git-ignored, so the report is the operator's working notes and is never committed) a

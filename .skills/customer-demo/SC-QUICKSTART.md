@@ -30,6 +30,20 @@ customer's real site and passes the gates. You sign in once and do the final loo
    Enter the **exact section** of the customer site in CloneIt (or edit the URL in the prompt): a deep link
    scopes the demo to that sub-site.
 
+## Structured Content and the companion app
+Want the customer's hotels, offers, events or articles as **Structured Content**, edited in a form and
+shared by the website and a mobile app? Create the demo in CloneIt from the **demo-sc** template
+instead of demo, then paste the same prompt:
+```
+/customer-demo https://www.fourseasons.com/
+```
+The agent sees the Structured Content base and switches on that mode by itself: page types that repeat
+with the same fields become Structured Content (one form per hotel, offer, article), one-off pages
+(home, about, legal, contact) stay pages. You get the website plus the app at
+`https://scdemos.github.io/frescopa-sc-app/?site=scdemos/<slug>`, both in the customer's brand and fed
+by the same content. Add `content=pages` to the prompt to build pages only. Asking for Structured
+Content in a demo made from the **demo** template doesn't add it: the agent says so and builds pages.
+
 ## Connect DA and EMA (MCP), once per tool
 | Tool | Config in the repo | You do |
 |---|---|---|
@@ -101,4 +115,4 @@ customer's real site and passes the gates. You sign in once and do the final loo
 **Feedback loop:** each run ends with a retro. When you hit something new, say so. The fix goes
 into the skill, a script check or the base, so the next SC doesn't hit it.
 
-<!-- docs-check: synced-with=ec562e4f728d7850 -->
+<!-- docs-check: synced-with=d8b36bd894af5c79 -->

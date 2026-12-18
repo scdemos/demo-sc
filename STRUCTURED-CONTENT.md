@@ -18,6 +18,7 @@ It's built to be cloned with CloneIt and rebranded: nothing in the code names th
 | Site data layer | `scripts/sc.js` |
 | Setup (config, publish, index) | `sc.setup.json` + `tools/sc-setup/sc-setup.mjs` |
 | App | [scdemos/frescopa-sc-app](https://github.com/scdemos/frescopa-sc-app), hosted at https://scdemos.github.io/frescopa-sc-app/ |
+| Form definitions and option lists (sheets) | `/en/forms/` (never under `/en/data/`, which opens in the Structured Content editor) |
 | Replaced pages, sheets and documents | `/archive/...` in Experience Workspace |
 
 An entry and its page share a path: `/en/offers/member-week` is the page, `/en/offers/member-week.json` is the same entry as JSON for the app. Add `.json` to any detail page and you get its content. Entries reference each other by that path: an event's `location` is `/en/locations/new-york`, a collection's `items` are entry paths. Data that isn't a page (the profile, collections, app screens, singletons) lives under `/en/data/`.
@@ -88,7 +89,7 @@ One hosted app for every site built from this base: `https://scdemos.github.io/f
 
 ## Query index (app)
 
-`https://sc-api.aem.services/preview/<org>/<site>/query.json?q=schemaName:event location:"/en/locations/new-york"` returns the full nested JSON of every matching entry. GraphQL works too: `q={ results(q: "schemaName:offer") { data { path data } } }`. The app's location screen uses it for "what's on here".
+`https://sc-api.aem.services/preview/<org>/<site>/query.json?q=schemaName:event location:"/en/locations/new-york"` returns the full nested JSON of every matching entry. GraphQL works too: `q={ results(q: "schemaName:offer") { data { path data } } }`. The app's location screen doesn't use it: it reads the events collection and keeps the events whose `location` is that entry.
 
 ## Demo script (10 minutes)
 
@@ -97,7 +98,7 @@ One hosted app for every site built from this base: `https://scdemos.github.io/f
 3. **Same entry, web page.** Open https://main--demo-sc--scdemos.aem.page/en/offers/member-week and view source: the whole page is in the first HTML response, built from the entry by JSON2HTML and decorated by the site's own blocks.
 4. **Same entry, app.** Open https://scdemos.github.io/frescopa-sc-app/. The home screen is the `screen` document `/en/data/app/home`; reorder its sections in the SC editor and reload the app. The request panel shows every call.
 5. **Change once, see it twice.** Edit the Member Week headline, preview the entry and the page. The website and the app both show it.
-6. **References.** Open `/en/events/open-house` ("Where" resolves the location entry), then `/en/locations/new-york` (lists only the events there). In the app, the location screen finds its events through the query index.
+6. **References.** Open `/en/events/open-house` ("Where" resolves the location entry), then `/en/locations/new-york` (lists only the events there). In the app, the location screen finds its events in the events collection.
 7. **Lists without copy-paste.** `/en/offers`, `/en/events`, `/en/locations` and the home page read collections. Reorder `/en/data/collections/events` and reload.
 8. **Rebrand.** Change `app.name` and a colour in `/en/data/site`, preview, reload the app.
 
@@ -107,3 +108,6 @@ One hosted app for every site built from this base: `https://scdemos.github.io/f
 - JSON-LD is still built in the browser by `scripts/schema.js` from the rendered blocks.
 - Template headings ("What's on here", "Good to know") are English text in `json2html/*.html`; a clone in another language edits its templates.
 - The site is English only; the German pages were archived.
+- The JSON2HTML rules read entries from the preview host (`.aem.page`) for preview and live alike, so a live detail page shows the entry's previewed version, not only what was published. Pointing live at `.aem.live` needs a rule set per tier.
+- A bulk page preview or publish can empty the Structured Content query index. Run `node tools/sc-setup/sc-setup.mjs --org scdemos --site <site> --steps index,verify --tier preview` (or `--tier live`) for the tier you wrote.
+- A form field can take its options from a collection (`/en/data/collections/locations.json`): the value is the entry's slug, the label its name.
