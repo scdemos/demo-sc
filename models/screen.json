@@ -35,8 +35,8 @@
               "source": {
                 "type": "string",
                 "title": "Content",
-                "pattern": "^/[a-z]{2}/data/[a-z0-9/-]+$",
-                "description": "An entry or a collection, like /en/data/offers/member-week or /en/data/collections/events"
+                "pattern": "^/[a-z]{2}/(data|houses|events|offers|stories)/[a-z0-9/-]+$",
+                "description": "An entry or a collection, like /en/offers/member-week or /en/data/collections/events"
               },
               "limit": { "type": "integer", "title": "Show at most", "minimum": 1, "maximum": 20 }
             }

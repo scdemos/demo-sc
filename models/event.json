@@ -47,8 +47,8 @@
         "house": {
           "type": "string",
           "title": "House",
-          "pattern": "^/[a-z]{2}/data/houses/[a-z0-9]+(-[a-z0-9]+)*$",
-          "description": "The House this happens at, like /en/data/houses/new-york. Leave empty for online events."
+          "pattern": "^/[a-z]{2}/houses/[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "The House this happens at, like /en/houses/new-york. Leave empty for online events."
         },
         "online": {
           "type": "boolean",

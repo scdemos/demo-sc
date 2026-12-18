@@ -108,8 +108,8 @@
           "items": {
             "type": "string",
             "title": "Story",
-            "pattern": "^/[a-z]{2}/data/stories/[a-z0-9]+(-[a-z0-9]+)*$",
-            "description": "Like /en/data/stories/made-to-last"
+            "pattern": "^/[a-z]{2}/stories/[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Like /en/stories/made-to-last"
           },
           "maxItems": 3,
           "description": "Leave empty to suggest stories with the same tags"

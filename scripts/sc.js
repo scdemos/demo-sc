@@ -6,27 +6,23 @@
  * (schema `collection`) that hold an ordered list of entry paths. This module is the
  * one place in the site that knows those shapes; the mobile app reads the same JSON.
  *
- * Entries are stored under a data folder, `/en/data/offers/member-week`, and rendered
- * as pages by JSON2HTML at `/en/offers/member-week`. Fetch with the data path, link
- * with the page path.
+ * An entry lives at its page path: `/en/offers/member-week.json` is the data and
+ * `/en/offers/member-week` is the page JSON2HTML renders from it. Data that is not a
+ * page (collections, app screens) lives under `/en/data/`.
  */
 
 const TYPES = 'houses|events|offers|stories';
-const DATA_RE = new RegExp(`^/([a-z]{2})/data/(${TYPES})/([^/]+)$`);
-const PAGE_RE = new RegExp(`^/([a-z]{2})/(${TYPES})/([^/]+)$`);
+const LEGACY_RE = new RegExp(`^/([a-z]{2})/data/(${TYPES})/([^/]+)$`);
 
-/** `/en/data/offers/x` → `/en/offers/x` (other paths are returned as they are). */
-export const toPagePath = (path) => path.replace(DATA_RE, '/$1/$2/$3');
-
-/** `/en/offers/x` → `/en/data/offers/x` (other paths are returned as they are). */
-export const toDataPath = (path) => path.replace(PAGE_RE, '/$1/data/$2/$3');
+/** An entry's page path. Maps the older `/en/data/offers/x` form to `/en/offers/x`. */
+export const toPagePath = (path) => path.replace(LEGACY_RE, '/$1/$2/$3');
 
 const cache = new Map();
 
-/** Strip the extension and query so an author can link `/en/data/collections/offers` or `.json`. */
+/** Strip the extension and query so an author can link `/en/offers/x` or `/en/offers/x.json`. */
 export function toEntryPath(href) {
   const { pathname } = new URL(href, window.location.href);
-  return toDataPath(pathname.replace(/\.(json|html|plain\.html)$/, ''));
+  return toPagePath(pathname.replace(/\.(json|html|plain\.html)$/, ''));
 }
 
 /** Fetch one SC document. Returns `{ path, schema, title, data }`, or null. */

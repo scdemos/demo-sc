@@ -36,11 +36,11 @@
           "type": "array",
           "title": "Entries",
           "minItems": 1,
-          "description": "Entry paths in display order, like /en/data/events/open-house",
+          "description": "Entry paths in display order, like /en/events/open-house",
           "items": {
             "type": "string",
             "title": "Entry",
-            "pattern": "^/[a-z]{2}/data/(houses|events|offers|stories)/[a-z0-9]+(-[a-z0-9]+)*$"
+            "pattern": "^/[a-z]{2}/(houses|events|offers|stories)/[a-z0-9]+(-[a-z0-9]+)*$"
           }
         }
       }
