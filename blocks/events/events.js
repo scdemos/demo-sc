@@ -1,9 +1,10 @@
 import { toClassName } from '../../scripts/aem.js';
 import { addSchema } from '../../scripts/schema.js';
 import { createTag } from '../../scripts/shared.js';
+import { loadRows, toEntryPath } from '../../scripts/sc.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/;
-const CONFIG_KEYS = ['source', 'cta', 'filter', 'filter-label', 'count', 'empty'];
+const CONFIG_KEYS = ['source', 'house', 'cta', 'filter', 'filter-label', 'count', 'empty'];
 
 const format = (str, vars) => str.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 
@@ -201,28 +202,21 @@ const isLocalPath = (value) => {
   }
 };
 
-async function loadSource(source, cta) {
-  let data = [];
-  try {
-    const url = new URL(source, window.location.href);
-    if (url.origin !== window.location.origin) return [];
-    const resp = await fetch(url);
-    if (!resp.ok) return [];
-    ({ data = [] } = await resp.json());
-  } catch {
-    return [];
-  }
-  if (!Array.isArray(data)) return [];
+async function loadSource(config) {
+  // `house: self` lists only the events at the house page being viewed
+  const house = config.house === 'self' ? window.location.pathname : config.house;
+  const data = await loadRows(config.source);
   return data
     .filter((row) => DATE_RE.test(row.date || '') && isLocalPath(row.path) && row.title)
+    .filter((row) => !house || toEntryPath(row.housePath || '/') === toEntryPath(house))
     .sort((a, b) => a.date.localeCompare(b.date))
-    .map((row) => rowToCells(row, cta));
+    .map((row) => rowToCells(row, config.cta));
 }
 
 /** @param {Element} block */
 export default async function decorate(block) {
   const { config, items: authored } = readRows([...block.children]);
-  const items = config.source ? await loadSource(config.source, config.cta) : authored;
+  const items = config.source ? await loadSource(config) : authored;
   const built = items.map(buildItem);
   const list = createTag('ul', { class: 'events-list' });
   built.forEach(({ li }) => list.append(li));

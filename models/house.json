@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "House",
+  "description": "A Frescopa House: one location with its address, hours and services. One document per House, in /<lang>/houses/.",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
+    },
+    "data": {
+      "type": "object",
+      "title": "House",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Name",
+          "maxLength": 80,
+          "description": "Full name, like Frescopa House SoHo"
+        },
+        "neighbourhood": {
+          "type": "string",
+          "title": "Neighbourhood",
+          "maxLength": 40
+        },
+        "city": {
+          "type": "string",
+          "title": "City",
+          "maxLength": 40
+        },
+        "state": {
+          "type": "string",
+          "title": "State",
+          "pattern": "^[A-Z]{2}$",
+          "description": "Two-letter code, like NY"
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "enum": [
+            "Northeast",
+            "Midwest",
+            "South",
+            "West"
+          ]
+        },
+        "street": {
+          "type": "string",
+          "title": "Street address",
+          "maxLength": 80
+        },
+        "postcode": {
+          "type": "string",
+          "title": "ZIP code",
+          "pattern": "^[0-9]{5}$"
+        },
+        "summary": {
+          "type": "string",
+          "title": "Summary",
+          "x-semantic-type": "long-text",
+          "maxLength": 300,
+          "description": "One or two sentences for the House page and the app"
+        },
+        "image": {
+          "$ref": "https://headless.adobe.net/schemas/shared/image/versions/1.1.0",
+          "title": "Photo",
+          "description": "Add alt text that describes the image for people who can't see it"
+        },
+        "hours": {
+          "type": "string",
+          "title": "Opening hours",
+          "maxLength": 40,
+          "description": "As shown to visitors, like 9am–9pm"
+        },
+        "services": {
+          "type": "array",
+          "title": "Services",
+          "items": {
+            "type": "string",
+            "title": "Service",
+            "enum": [
+              "Setup",
+              "Workshops",
+              "Breakfasts",
+              "Care+",
+              "Concierge"
+            ]
+          },
+          "maxItems": 5
+        },
+        "directions": {
+          "type": "string",
+          "title": "Getting there",
+          "x-semantic-type": "long-text",
+          "maxLength": 300
+        },
+        "keywords": {
+          "type": "array",
+          "title": "Search keywords",
+          "items": {
+            "type": "string",
+            "title": "Keyword",
+            "maxLength": 40
+          },
+          "description": "Other names people search for, like Manhattan"
+        },
+        "geo": {
+          "type": "object",
+          "title": "Coordinates",
+          "properties": {
+            "latitude": {
+              "type": "number",
+              "title": "Latitude",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "longitude": {
+              "type": "number",
+              "title": "Longitude",
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          "description": "For maps and directions in the app"
+        },
+        "map": {
+          "type": "object",
+          "title": "Pin on the House map",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "title": "Across (%)",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "y": {
+              "type": "integer",
+              "title": "Down (%)",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "art": {
+              "type": "string",
+              "title": "Artwork",
+              "enum": [
+                "rings",
+                "dots",
+                "bands",
+                "bloom",
+                "aurora",
+                "horizon",
+                "split",
+                "sun"
+              ],
+              "default": "rings"
+            }
+          }
+        }
+      },
+      "required": [
+        "name",
+        "city",
+        "region",
+        "street"
+      ]
+    }
+  },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false
+}

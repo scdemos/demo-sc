@@ -1,6 +1,7 @@
 import { toClassName } from '../../scripts/aem.js';
 import { addSchema } from '../../scripts/schema.js';
 import { createTag, trackInteraction } from '../../scripts/shared.js';
+import { loadRows } from '../../scripts/sc.js';
 
 const format = (str, vars) => str.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 const split = (value) => String(value || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -228,10 +229,9 @@ export default async function decorate(block) {
   block.setAttribute('aria-busy', 'true');
   if (!config.source) return;
   try {
-    const resp = await fetch(config.source);
-    if (!resp.ok) throw new Error(`${resp.status}`);
-    const json = await resp.json();
-    const data = (json.data || []).filter((l) => l.id && l.name);
+    const rows = await loadRows(config.source);
+    if (!rows.length) throw new Error('no rows');
+    const data = rows.filter((l) => l.id && l.name);
     render(block, data, config, aside);
   } catch (e) {
     console.error('locations: could not load', config.source, e);

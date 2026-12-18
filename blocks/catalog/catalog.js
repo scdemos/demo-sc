@@ -1,6 +1,7 @@
 import { readBlockConfig, toClassName } from '../../scripts/aem.js';
 import { createTag, trackItemList, trackPromotion } from '../../scripts/shared.js';
 import { addSchema } from '../../scripts/schema.js';
+import { loadRows } from '../../scripts/sc.js';
 
 const text = (value) => (Array.isArray(value) ? value.join(', ') : String(value ?? '')).trim();
 const list = (value) => text(value).split(',').map((v) => v.trim()).filter(Boolean);
@@ -148,15 +149,7 @@ export default async function decorate(block) {
     const { loadProducts } = await import('../../scripts/products.js');
     items = await loadProducts({ index: cfg.source });
   } else {
-    try {
-      const resp = await fetch(cfg.source);
-      if (resp.ok) {
-        const json = await resp.json();
-        items = json.data || [];
-      }
-    } catch (e) {
-      items = [];
-    }
+    items = await loadRows(cfg.source);
   }
   items = items.filter((item) => matches(item, cfg.match));
   if (cfg.limit) items = items.slice(0, cfg.limit);

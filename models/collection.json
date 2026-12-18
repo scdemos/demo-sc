@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Collection",
+  "description": "An ordered list of entries of one type, like all events or the featured offers. Listing blocks and the app read it.",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
+    },
+    "data": {
+      "type": "object",
+      "title": "Collection",
+      "required": [
+        "type",
+        "items"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "title": "Title",
+          "maxLength": 80
+        },
+        "type": {
+          "type": "string",
+          "title": "Entry type",
+          "enum": [
+            "house",
+            "event",
+            "offer",
+            "story"
+          ],
+          "description": "Every item must be this type"
+        },
+        "items": {
+          "type": "array",
+          "title": "Entries",
+          "minItems": 1,
+          "description": "Entry paths in display order, like /en/data/events/open-house",
+          "items": {
+            "type": "string",
+            "title": "Entry",
+            "pattern": "^/[a-z]{2}/data/(houses|events|offers|stories)/[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false
+}
