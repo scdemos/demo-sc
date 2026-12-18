@@ -17,7 +17,8 @@ It's built to be cloned with CloneIt and rebranded: nothing in the code names th
 | Web templates | `json2html/<schema>.html` plus `membership`, `support`, `whats-new` (Mustache) |
 | Site data layer | `scripts/sc.js` |
 | Setup (config, publish, index) | `sc.setup.json` + `tools/sc-setup/sc-setup.mjs` |
-| App | [scdemos/frescopa-sc-app](https://github.com/scdemos/frescopa-sc-app), hosted at https://scdemos.github.io/frescopa-sc-app/ |
+| App document (Frescopa app) | `/en/app/experience` (schema `frescopa-app`, `models/frescopa-app.json`): tabs, screens over the collections, brand, Home rows. Read by [scdemos/frescopa-app](https://github.com/scdemos/frescopa-app) with `?site=demo-sc` |
+| App (prototype, still running) | [scdemos/frescopa-sc-app](https://github.com/scdemos/frescopa-sc-app), hosted at https://scdemos.github.io/frescopa-sc-app/, reads `/en/data/site` and `/en/data/app/*` |
 | Form definitions and option lists (sheets) | `/en/forms/` (never under `/en/data/`, which opens in the Structured Content editor) |
 | Replaced pages, sheets and documents | `/archive/...` in Experience Workspace |
 

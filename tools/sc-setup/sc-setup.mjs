@@ -208,7 +208,9 @@ async function stepConfig(ctx, inputs) {
   const rows = editor?.da?.data;
   if (!Array.isArray(rows)) ctx.failures.push('read editor config');
   else {
-    const folders = [setup.dataFolder, ...types.map((t) => t.folder)];
+    // the data folder, every type's folder, and other form folders such as the app's (/en/app)
+    const folders = [setup.dataFolder, ...types.map((t) => t.folder), ...(setup.formFolders ?? [])]
+      .filter((f) => NAME.test(f));
     const wanted = folders.map((f) => ({ key: 'editor.path', value: `/${ctx.org}/${ctx.site}/${setup.locale}/${f}=https://da.live/form#` }));
     const missing = wanted.filter((w) => !rows.some((r) => r.key === w.key && r.value === w.value));
     if (!missing.length) log('config  editor.path: up to date');

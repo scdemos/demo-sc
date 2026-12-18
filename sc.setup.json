@@ -3,6 +3,7 @@
   "version": 1,
   "locale": "en",
   "dataFolder": "data",
+  "formFolders": ["app"],
   "profile": "/en/data/site",
   "templates": "/json2html/{id}.html",
   "pages": [

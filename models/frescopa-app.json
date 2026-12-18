@@ -1,0 +1,403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Frescopa app",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
+    },
+    "data": {
+      "title": "Data",
+      "type": "object",
+      "required": [
+        "tabs"
+      ],
+      "properties": {
+        "announcement": {
+          "type": "string",
+          "title": "Announcement",
+          "description": "Path of an announcement fragment shown at the top of Home, like /en/us/fragments/announcements/member-week. Leave it empty to hide it.",
+          "pattern": "^/",
+          "format": "fragment"
+        },
+        "featured": {
+          "type": "string",
+          "title": "Featured campaign",
+          "description": "Path of the campaign shown on Home, like /en/us/fragments/campaigns/member-week",
+          "pattern": "^/",
+          "format": "fragment"
+        },
+        "actions": {
+          "type": "array",
+          "title": "Quick actions",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/Shortcut",
+            "title": "Quick action"
+          }
+        },
+        "tabs": {
+          "type": "array",
+          "title": "Bottom tabs",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/Shortcut",
+            "title": "Tab"
+          }
+        },
+        "offers": {
+          "$ref": "#/$defs/Screen",
+          "title": "Offers screen"
+        },
+        "shop": {
+          "$ref": "#/$defs/Screen",
+          "title": "Shop screen"
+        },
+        "houses": {
+          "$ref": "#/$defs/Screen",
+          "title": "Houses screen"
+        },
+        "sheets": {
+          "type": "array",
+          "title": "Open in a bottom sheet",
+          "description": "Links to these pages open the fragment in a sheet over the app, like booking",
+          "items": {
+            "$ref": "#/$defs/Sheet",
+            "title": "Sheet"
+          }
+        },
+        "labels": {
+          "type": "object",
+          "title": "App text",
+          "properties": {
+            "greeting-morning": {
+              "type": "string",
+              "title": "Morning greeting",
+              "default": "Good morning"
+            },
+            "greeting-afternoon": {
+              "type": "string",
+              "title": "Afternoon greeting",
+              "default": "Good afternoon"
+            },
+            "greeting-evening": {
+              "type": "string",
+              "title": "Evening greeting",
+              "default": "Good evening"
+            },
+            "points": {
+              "type": "string",
+              "title": "After the points total",
+              "default": "points"
+            },
+            "actions": {
+              "type": "string",
+              "title": "Quick actions (screen readers)",
+              "default": "Quick actions"
+            },
+            "featured": {
+              "type": "string",
+              "title": "Featured heading",
+              "default": "Featured"
+            },
+            "loading": {
+              "type": "string",
+              "title": "Loading",
+              "default": "Brewing something fresh…"
+            },
+            "error": {
+              "type": "string",
+              "title": "Loading failed",
+              "default": "Something went wrong loading this."
+            },
+            "retry": {
+              "type": "string",
+              "title": "Try again button",
+              "default": "Try again"
+            },
+            "back": {
+              "type": "string",
+              "title": "Back button (screen readers)",
+              "default": "Back"
+            },
+            "close": {
+              "type": "string",
+              "title": "Close button (screen readers)",
+              "default": "Close"
+            }
+          }
+        },
+        "brand": {
+          "type": "object",
+          "title": "Brand",
+          "description": "The app's name, colours and font. Leave empty for Frescopa's.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "App name",
+              "maxLength": 40
+            },
+            "theme": {
+              "type": "object",
+              "title": "Colours",
+              "properties": {
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "title": "Accent (buttons, badges)"
+                },
+                "ink": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "title": "Text"
+                },
+                "surface": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "title": "Background"
+                },
+                "sunken": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "title": "Cards and panels"
+                },
+                "muted": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "title": "Secondary text"
+                },
+                "highlight": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "title": "Highlight"
+                }
+              }
+            },
+            "font": {
+              "type": "object",
+              "title": "Font",
+              "properties": {
+                "family": {
+                  "type": "string",
+                  "title": "Family",
+                  "maxLength": 60
+                },
+                "url": {
+                  "type": "string",
+                  "title": "Stylesheet",
+                  "description": "A Google Fonts, Adobe Fonts (use.typekit.net) or Bunny Fonts stylesheet",
+                  "pattern": "^https://"
+                }
+              }
+            }
+          }
+        },
+        "member": {
+          "type": "object",
+          "title": "Member card on Home",
+          "description": "Sign-in isn't built, so Home shows this member. Hide it for a brand without a loyalty programme.",
+          "properties": {
+            "hide": {
+              "type": "boolean",
+              "title": "Hide the member card",
+              "default": false
+            },
+            "name": {
+              "type": "string",
+              "title": "Member's first name",
+              "maxLength": 30
+            },
+            "programme": {
+              "type": "string",
+              "title": "Programme",
+              "maxLength": 40
+            },
+            "tier": {
+              "type": "string",
+              "title": "Tier",
+              "maxLength": 30
+            },
+            "points": {
+              "type": "integer",
+              "title": "Points",
+              "minimum": 0
+            }
+          }
+        },
+        "highlights": {
+          "type": "array",
+          "title": "Rows on Home",
+          "description": "Rows of cards under the featured campaign",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "title": "Row",
+            "required": [
+              "source"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "title": "Heading",
+                "maxLength": 40
+              },
+              "source": {
+                "type": "string",
+                "pattern": "^(/|pages:/)",
+                "description": "A sheet or index (/en/data/offers.json), a Structured Content collection (/en/data/collections/offers) or the pages of a folder (pages:/en/stories/)",
+                "title": "List"
+              },
+              "limit": {
+                "type": "integer",
+                "title": "Cards (most)",
+                "minimum": 1,
+                "maximum": 12,
+                "default": 6
+              }
+            }
+          }
+        },
+        "screens": {
+          "type": "array",
+          "title": "Screens",
+          "description": "List screens a tab or quick action can open by id. An id of offers, shop or houses changes that screen; any other id adds one.",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "title": "Screen",
+            "required": [
+              "id",
+              "source"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "title": "Id",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "description": "What tabs and quick actions open, like hotels"
+              },
+              "layout": {
+                "type": "string",
+                "title": "Layout",
+                "enum": [
+                  "cards",
+                  "offers",
+                  "places",
+                  "products"
+                ],
+                "default": "cards",
+                "description": "cards: any list; offers: running offers, featured first; places: addresses and hours; products: the shop"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title",
+                "maxLength": 40
+              },
+              "subtitle": {
+                "type": "string",
+                "title": "Subtitle",
+                "description": "{n} is replaced with the number of items",
+                "maxLength": 60
+              },
+              "source": {
+                "type": "string",
+                "pattern": "^(/|pages:/)",
+                "description": "A sheet or index (/en/data/offers.json), a Structured Content collection (/en/data/collections/offers) or the pages of a folder (pages:/en/stories/)",
+                "title": "List"
+              },
+              "itemLink": {
+                "type": "string",
+                "title": "Item opens",
+                "description": "Optional: a page each item opens, like /en/booking?location={id}. Empty opens the item's own page",
+                "pattern": "^/"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Shortcut": {
+      "type": "object",
+      "title": "Shortcut",
+      "required": [
+        "label",
+        "opens"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "title": "Label",
+          "maxLength": 20
+        },
+        "icon": {
+          "type": "string",
+          "title": "Icon",
+          "enum": [
+            "home",
+            "tag",
+            "bag",
+            "pin",
+            "calendar",
+            "chat",
+            "person",
+            "clock"
+          ],
+          "default": "home"
+        },
+        "opens": {
+          "type": "string",
+          "title": "Opens",
+          "description": "An app screen (home, offers, shop, houses, or the id of one of your screens) or a site page path, like /en/experiences",
+          "pattern": "^([a-z][a-z0-9-]*|/.*)$"
+        }
+      }
+    },
+    "Screen": {
+      "type": "object",
+      "title": "Screen",
+      "properties": {
+        "title": {
+          "type": "string",
+          "title": "Title",
+          "maxLength": 40
+        },
+        "subtitle": {
+          "type": "string",
+          "title": "Subtitle",
+          "description": "{n} is replaced with the number of items",
+          "maxLength": 60
+        }
+      }
+    },
+    "Sheet": {
+      "type": "object",
+      "title": "Bottom sheet",
+      "required": [
+        "page",
+        "fragment"
+      ],
+      "properties": {
+        "page": {
+          "type": "string",
+          "title": "Links to this page",
+          "pattern": "^/"
+        },
+        "fragment": {
+          "type": "string",
+          "title": "Open this fragment instead",
+          "pattern": "^/",
+          "format": "fragment"
+        }
+      }
+    }
+  }
+}
