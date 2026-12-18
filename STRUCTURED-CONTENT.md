@@ -1,39 +1,38 @@
-# Structured Content on the Frescopa demo
+# Structured Content base
 
-One authored entry (an offer, a story, an event, a house) shows up on the website and in the app with no code change and no copy-paste. The website gets it as server-rendered HTML, so search engines and AI answers see the full content in the first response. The app reads the same JSON.
+This site is the base for Structured Content (SC) demos. One authored entry (an offer, a story, an event, a location) shows up on the website and in the app with no code change and no copy-paste. The website gets it as server-rendered HTML, so search engines and AI answers see the full content in the first response. The app reads the same JSON.
+
+It's built to be cloned with CloneIt and rebranded: nothing in the code names the brand, the org or the site. The brand lives in one document, the site profile.
 
 ## Where things live
 
 | What | Where |
 |---|---|
+| Site profile (brand, locale, currency, features, content types, app look and tabs) | `/en/data/site` (schema `site`) |
 | Schemas (edit in the Schema Editor) | `models/*.json` in git, `/.da/forms/schemas/*.json` in Experience Workspace |
-| Entries | `/en/<type>/<slug>.json` (`houses`, `events`, `offers`, `stories`); the page is `/en/<type>/<slug>` |
-| Collections (hand-picked, ordered lists) | `/en/data/collections/{offers,events,houses,stories}` |
+| Entries | `/en/<folder>/<slug>.json`, page at `/en/<folder>/<slug>`. Folders come from the profile's `types`: `locations`, `events`, `offers`, `stories` |
+| Collections (hand-picked, ordered lists) | `/en/data/collections/{locations,events,offers,stories}` |
 | Singletons | `/en/data/membership`, `/en/data/support-faq`, `/en/data/whats-new` |
-| App screens | `/en/data/app/{home,offers,events,houses,circle}` (schema `screen`) |
-| Web templates | `json2html/{offer,event,story,house,membership,support,whats-new}.html` (Mustache) |
+| App screens | `/en/data/app/{home,offers,events,locations,circle}` (schema `screen`) |
+| Web templates | `json2html/<schema>.html` plus `membership`, `support`, `whats-new` (Mustache) |
 | Site data layer | `scripts/sc.js` |
-| App | [scdemos/frescopa-sc-app](https://github.com/scdemos/frescopa-sc-app) (`npm start`, open http://localhost:4400/) |
-| Replaced authored pages and sheets | `/archive/...` in Experience Workspace |
+| Setup (config, publish, index) | `sc.setup.json` + `tools/sc-setup/sc-setup.mjs` |
+| App | [scdemos/frescopa-sc-app](https://github.com/scdemos/frescopa-sc-app), hosted at https://scdemos.github.io/frescopa-sc-app/ |
+| Replaced pages, sheets and documents | `/archive/...` in Experience Workspace |
 
-An entry and its page share a path: `/en/offers/member-week` is the page, `/en/offers/member-week.json` is the same entry as JSON for the app. Add `.json` to any detail page and you get its content. Entries reference each other by that path: an event's `house` is `/en/houses/new-york`, a collection's `items` are entry paths. Data that isn't a page (collections, app screens, the membership, FAQ and updates documents) stays under `/en/data/`. `scripts/sc.js` still accepts the older `/en/data/<type>/<slug>` form.
+An entry and its page share a path: `/en/offers/member-week` is the page, `/en/offers/member-week.json` is the same entry as JSON for the app. Add `.json` to any detail page and you get its content. Entries reference each other by that path: an event's `location` is `/en/locations/new-york`, a collection's `items` are entry paths. Data that isn't a page (the profile, collections, app screens, singletons) lives under `/en/data/`.
 
-## Which pages are authored and which come from SC
+## Content model
 
-The site keeps a few authored pages for what authors want to lay out freely, and every one of them pulls its lists from SC:
-
-| Page | Authored | From SC |
+| Layer | Schemas | Notes |
 |---|---|---|
-| Home (`/en/`) | hero, stats, steps, quote, campaign | stories, offers and events collections |
-| `/en/offers` | hero, fine print | offers collection |
-| `/en/experiences`, `/en/events` | hero, tiles, video | events collection |
-| `/en/locations` | hero, intro | houses collection |
-| `/en/stories` | hero | stories collection |
-| `/en/booking`, `/en/support/contact`, `/en/support/policies` | everything (forms, policies) | none |
+| Topics | `location`, `event`, `offer`, `story` | One document each, a page each, in the app. They describe the thing, never its layout. |
+| Singletons | `membership`, `faq-set`, `update-feed` | Rendered as whole pages; membership is hidden when the profile's `features.loyalty` is false. |
+| Lists | `collection` | `type` (a schema name) and ordered `items`. |
+| App | `screen` | `sections[]` of `{ component, title, source, limit }`; `component` is what the app can draw. |
+| Site | `site` | The profile. Its `types` list says which entry folders exist and what the brand calls them (a `location` is a "House" for Frescopa, a "Hotel" for a hotel brand). |
 
-These pages are rendered entirely from SC by JSON2HTML: every story, event, offer and house, plus `/en/membership` (`/en/data/membership`), `/en/support` (`/en/data/support-faq`) and `/en/whats-new` (`/en/data/whats-new`).
-
-Archived to `/archive/` in Experience Workspace: products, cart and collections (the Edge Commerce story), Studio and its journeys, explore, guides, press, concierge and the membership sub-pages. Links to them were repointed. The commerce code (`scripts/products.js`, `scripts/cart.js`, the cart and product blocks, worker logic) is still in the repo but unused by any page; CloneIt and the CDN worker depend on parts of it.
+Enums (event types, story categories, offer audiences) are Frescopa's values. They're there so authors get dropdowns; a rebrand changes them in the clone's schemas. No code depends on their values.
 
 ## How a page gets rendered
 
@@ -47,36 +46,64 @@ Experience Workspace (SC editor)
         └─ App reads the JSON and the SC query index
 ```
 
-JSON2HTML config (`POST https://json2html.adobeaem.workers.dev/config/scdemos/demo-sc/main`) maps
-`/en/{stories,events,offers,houses}/` to `https://main--demo-sc--scdemos.aem.page/en/<type>/{{id}}.json` (the entry at the same path), and the exact paths `/en/membership`, `/en/support`, `/en/whats-new` to their documents under `/en/data/`.
-Paths that don't match get a 404 from the worker, so authored pages are unaffected.
+`tools/sc-setup` writes the JSON2HTML config from the profile: one rule per type folder (`/en/<folder>/` → `https://main--<site>--<org>.aem.page/en/<folder>/{{id}}.json`, template `/json2html/<schema>.html`, and `relativeURLPrefix` for that folder so the entry's relative images resolve on this site) plus the singleton pages in `sc.setup.json`. Templates contain no host and no brand name, so they work unchanged in a clone.
 
-Rich text in the JSON (story body, event details, FAQ answers) is cleaned by the EDS pipeline when the page is previewed: scripts, iframes, forms, event handlers and `javascript:` links are dropped (checked with a test entry). The app runs its own allowlist sanitizer.
+Paths that don't match get a 404 from the worker, so authored pages are unaffected. Rich text in the JSON (story body, event details, FAQ answers) is cleaned by the EDS pipeline when the page is previewed. The app runs its own allowlist sanitizer.
+
+## Setting a site up: `tools/sc-setup`
+
+```
+node tools/sc-setup/sc-setup.mjs --org scdemos --site <site> [--steps config,publish,index,verify] [--tier preview|live|both] [--dry-run]
+```
+
+Run it after a CloneIt clone, after changing the profile's `types`, or to repair a site. It uses `AEM_TOKEN` or the token from the da-auth helper (`~/.aem/da-token.json`), writes only to the given site, and compares before writing, so it's safe to rerun.
+
+| Step | What it does |
+|---|---|
+| config | JSON2HTML rules, the site's `content.overlay`, `editor.path` rows (form editor for `/en/data` and each type folder), page index config (`tools/sc-setup/query.yaml`) |
+| publish | Preview, then live: entries first, then `/en/data` documents, then the pages JSON2HTML renders (a page renders from its entry, so order matters) |
+| index | Page index job (waits for it), then the SC query index: rebuild, and reindex every SC document by its `.json` path |
+| verify | Per tier and type: the page renders with an `<h1>`, the JSON is there, no base host leaks into a clone, the query index count matches the entries |
+
+Why the index order matters: the page index job also refreshes the SC index for every page, and an entry's page shares the entry's path, so it would replace the entry's data with the page's. A single page publish doesn't do this; only the site-wide job does.
 
 ## Publishing an entry
 
 1. Edit the entry in the SC editor, then preview and publish it.
 2. Preview and publish its page path (`/en/offers/member-week`), so JSON2HTML renders the new HTML.
-3. Reindex: `POST https://sc-api.aem.services/{preview|live}/scdemos/demo-sc/query.json` with `{"paths":["en/offers/member-week"]}`. `POST https://sc-api.aem.services/source/scdemos/demo-sc/<path>.json` does preview, publish and reindex in one call.
+3. Reindex it: `POST https://sc-api.aem.services/{preview|live}/<org>/<site>/query.json` with `{"paths":["en/offers/member-week.json"]}`.
 
 Listing pages and the app pick up changes on the next load: they read the JSON directly.
 
+## The app
+
+One hosted app for every site built from this base: `https://scdemos.github.io/frescopa-sc-app/?site=<org>/<site>` (`&tier=live` for published content, `&locale=xx` for another language root). It reads the site profile for its name, colours, font, tabs and labels, and the screen documents for what each tab shows. A clone works as soon as its content is published; a rebrand changes the profile and the screens, not the app. Only `scdemos` sites can be selected.
+
+## Clone and rebrand
+
+1. Clone with CloneIt (template "Structured Content", `demo-sc`).
+2. Run `tools/sc-setup` on the new site (CloneIt copies files and editor config but not the overlay, ordered publishing or the SC index yet).
+3. Rebrand with the `customer-demo` skill: map the customer's content to the types (and add types), edit the profile, schemas' enums, entries, collections, screens and templates, then rerun `tools/sc-setup`.
+4. Open the app with `?site=<org>/<site>`.
+
 ## Query index (app)
 
-`https://sc-api.aem.services/preview/scdemos/demo-sc/query.json?q=schemaName:event house:new-york` returns the full nested JSON of every matching entry. GraphQL works too: `q={ results(q: "schemaName:offer") { data { path data } } }`. The app's house screen uses it for "what's on here".
+`https://sc-api.aem.services/preview/<org>/<site>/query.json?q=schemaName:event location:"/en/locations/new-york"` returns the full nested JSON of every matching entry. GraphQL works too: `q={ results(q: "schemaName:offer") { data { path data } } }`. The app's location screen uses it for "what's on here".
 
 ## Demo script (10 minutes)
 
 1. **The model.** Open the Schema Editor (Experience Workspace → Apps → Manage Schemas) and show `offer`: nested objects, arrays of objects, enums, patterns, image fields.
-2. **One document, deep structure.** Open `/en/offers/member-week` in the SC editor. The outline shows the glance rows, four highlights with links, a tier comparison table and five FAQs, all one document.
+2. **One document, deep structure.** Open `/en/offers/member-week` in the SC editor. The outline shows the glance rows, four highlights, a tier comparison table and five FAQs, all one document.
 3. **Same entry, web page.** Open https://main--demo-sc--scdemos.aem.page/en/offers/member-week and view source: the whole page is in the first HTML response, built from the entry by JSON2HTML and decorated by the site's own blocks.
-4. **Same entry, app.** In a clone of scdemos/frescopa-sc-app run `npm start` and open http://localhost:4400/. The home screen is the `screen` document `/en/data/app/home`; reorder its sections in the SC editor and reload the app.
+4. **Same entry, app.** Open https://scdemos.github.io/frescopa-sc-app/. The home screen is the `screen` document `/en/data/app/home`; reorder its sections in the SC editor and reload the app. The request panel shows every call.
 5. **Change once, see it twice.** Edit the Member Week headline, preview the entry and the page. The website and the app both show it.
-6. **References.** Open `/en/events/open-house` ("Where" resolves the house entry), then `/en/houses/new-york` (lists only the events at that house). In the app, the house screen finds its events through the query index.
-7. **Lists without copy-paste.** `/en/offers`, `/en/events`, `/en/locations` and the home page's events list read collections. Reorder `/en/data/collections/events` and reload.
+6. **References.** Open `/en/events/open-house` ("Where" resolves the location entry), then `/en/locations/new-york` (lists only the events there). In the app, the location screen finds its events through the query index.
+7. **Lists without copy-paste.** `/en/offers`, `/en/events`, `/en/locations` and the home page read collections. Reorder `/en/data/collections/events` and reload.
+8. **Rebrand.** Change `app.name` and a colour in `/en/data/site`, preview, reload the app.
 
 ## Known limits
 
-- Image fields are rendered with a path prefix in the Mustache templates, so images must be uploaded to Experience Workspace (relative `./media_…` values). Absolute asset URLs (for example from AEM Assets) would need template changes.
-- JSON-LD is still built in the browser by `scripts/schema.js` from the rendered blocks. Mustache escapes values as HTML, so emitting JSON-LD from the templates needs a JSON-safe escaping approach first.
+- Images must be uploaded next to the entry (relative `./media_…` values). Absolute asset URLs (for example AEM Assets) are left as they are by JSON2HTML but haven't been tried.
+- JSON-LD is still built in the browser by `scripts/schema.js` from the rendered blocks.
+- Template headings ("What's on here", "Good to know") are English text in `json2html/*.html`; a clone in another language edits its templates.
 - The site is English only; the German pages were archived.
