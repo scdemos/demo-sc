@@ -22,6 +22,12 @@
           "title": "Tagline",
           "maxLength": 120
         },
+        "lead": {
+          "type": "string",
+          "title": "Lead paragraph",
+          "maxLength": 300,
+          "description": "Opening paragraph under the tagline"
+        },
         "joinCta": {
           "$ref": "#/$defs/Link",
           "title": "Join button"
@@ -85,10 +91,10 @@
                     "type": "string",
                     "title": "Currency",
                     "enum": [
-                      "USD",
-                      "EUR"
+                      "USD"
                     ],
-                    "default": "USD"
+                    "default": "USD",
+                    "description": "Membership is sold in the US store only; the web template shows $."
                   }
                 },
                 "required": [
@@ -217,6 +223,23 @@
                   "values"
                 ]
               }
+            }
+          }
+        },
+        "join": {
+          "type": "object",
+          "title": "Join section",
+          "description": "Closing call to join. Its title becomes the #join-… anchor that join links point to.",
+          "properties": {
+            "title": {
+              "type": "string",
+              "title": "Title",
+              "maxLength": 80
+            },
+            "text": {
+              "type": "string",
+              "title": "Text",
+              "maxLength": 300
             }
           }
         }

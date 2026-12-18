@@ -11,12 +11,29 @@ One authored entry (an offer, a story, an event, a house) shows up on the websit
 | Collections (hand-picked, ordered lists) | `/en/data/collections/{offers,events,houses,stories}` |
 | Singletons | `/en/data/membership`, `/en/data/support-faq`, `/en/data/whats-new` |
 | App screens | `/en/data/app/{home,offers,events,houses,circle}` (schema `screen`) |
-| Web templates | `json2html/{offer,event,story,house}.html` (Mustache) |
+| Web templates | `json2html/{offer,event,story,house,membership,support,whats-new}.html` (Mustache) |
 | Site data layer | `scripts/sc.js` |
 | App | [scdemos/frescopa-sc-app](https://github.com/scdemos/frescopa-sc-app) (`npm start`, open http://localhost:4400/) |
 | Replaced authored pages and sheets | `/archive/...` in Experience Workspace |
 
 Entries reference each other by data path. An event's `house` is `/en/data/houses/new-york`; a collection's `items` are data paths. `scripts/sc.js` maps a data path to its page path (`/en/data/offers/x` → `/en/offers/x`) for links.
+
+## Which pages are authored and which come from SC
+
+The site keeps a few authored pages for what authors want to lay out freely, and every one of them pulls its lists from SC:
+
+| Page | Authored | From SC |
+|---|---|---|
+| Home (`/en/`, `/de/`) | hero, stats, steps, quote, campaign | stories, offers and events collections |
+| `/en/offers` | hero, fine print | offers collection |
+| `/en/experiences`, `/en/events` | hero, tiles, video | events collection |
+| `/en/locations` | hero, intro | houses collection |
+| `/en/stories` | hero | stories collection |
+| `/en/booking`, `/en/support/contact`, `/en/support/policies` | everything (forms, policies) | none |
+
+These pages are rendered entirely from SC by JSON2HTML: every story, event, offer and house, plus `/en/membership` (`/en/data/membership`), `/en/support` (`/en/data/support-faq`) and `/en/whats-new` (`/en/data/whats-new`).
+
+Archived to `/archive/` in Experience Workspace: products, cart and collections (the Edge Commerce story), Studio and its journeys, explore, guides, press, concierge and the membership sub-pages. Links to them were repointed. The commerce code (`scripts/products.js`, `scripts/cart.js`, the cart and product blocks, worker logic) is still in the repo but unused by any page; CloneIt and the CDN worker depend on parts of it.
 
 ## How a page gets rendered
 
@@ -31,7 +48,7 @@ Experience Workspace (SC editor)
 ```
 
 JSON2HTML config (`POST https://json2html.adobeaem.workers.dev/config/scdemos/demo-sc/main`) maps
-`/en/{stories,events,offers,houses}/` and `/de/offers/` to `https://main--demo-sc--scdemos.aem.page/<lang>/data/<type>/{{id}}.json`.
+`/en/{stories,events,offers,houses}/`, `/de/offers/` and the exact paths `/en/membership`, `/en/support`, `/en/whats-new` to `https://main--demo-sc--scdemos.aem.page/<lang>/data/<type>/{{id}}.json`.
 Paths that don't match get a 404 from the worker, so authored pages are unaffected.
 
 Rich text in the JSON (story body, event details, FAQ answers) is cleaned by the EDS pipeline when the page is previewed: scripts, iframes, forms, event handlers and `javascript:` links are dropped (checked with a test entry). The app runs its own allowlist sanitizer.

@@ -194,6 +194,8 @@ export async function loadRows(source) {
     if (entry?.schema === 'collection') {
       return Promise.all((await getCollection(url.href)).map(toRow));
     }
+    // a single entry works as a source too, e.g. to feature one offer
+    if (entry?.schema && MAPPERS[entry.schema]) return [await toRow(entry)];
     const resp = await fetch(url);
     if (!resp.ok) return [];
     const json = await resp.json();

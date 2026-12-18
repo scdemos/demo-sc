@@ -12,6 +12,28 @@
       "type": "object",
       "title": "Update feed",
       "properties": {
+        "page": {
+          "type": "object",
+          "title": "Web page header",
+          "description": "Top of the web page that shows this content. The app ignores it.",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "title": "Eyebrow",
+              "maxLength": 60
+            },
+            "headline": {
+              "type": "string",
+              "title": "Headline",
+              "maxLength": 100
+            },
+            "intro": {
+              "type": "string",
+              "title": "Introduction",
+              "maxLength": 300
+            }
+          }
+        },
         "title": {
           "type": "string",
           "title": "Heading",
