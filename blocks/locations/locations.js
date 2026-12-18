@@ -42,7 +42,8 @@ function buildCard(loc, index, config) {
     article.append(createTag('p', { class: 'locations-open' }, open));
   }
   // Structured Content houses have their own page: link the name to it
-  const name = loc.path ? createTag('a', { href: loc.path }, loc.name) : loc.name;
+  const sitePath = /^\/(?!\/)/.test(loc.path || '') ? loc.path : '';
+  const name = sitePath ? createTag('a', { href: sitePath }, loc.name) : loc.name;
   article.append(createTag('h3', { id: `loc-${loc.id}-title` }, name));
   const address = [loc.street, [loc.city, [loc.state, loc.postcode].filter(Boolean).join(' ')].filter(Boolean).join(', ')]
     .filter(Boolean).join(', ');
