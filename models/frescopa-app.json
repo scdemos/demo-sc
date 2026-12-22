@@ -245,8 +245,8 @@
               },
               "source": {
                 "type": "string",
-                "pattern": "^(/|pages:/)",
-                "description": "A sheet or index (/en/data/offers.json), a Structured Content collection (/en/data/collections/offers) or the pages of a folder (pages:/en/stories/)",
+                "pattern": "^(/|pages:/|query:)",
+                "description": "A sheet or index (/en/data/offers.json), a Structured Content collection (/en/data/collections/offers), the pages of a folder (pages:/en/stories/) or a GraphQL query (query:schemaName:event price:free)",
                 "title": "List"
               },
               "limit": {
@@ -303,8 +303,8 @@
               },
               "source": {
                 "type": "string",
-                "pattern": "^(/|pages:/)",
-                "description": "A sheet or index (/en/data/offers.json), a Structured Content collection (/en/data/collections/offers) or the pages of a folder (pages:/en/stories/)",
+                "pattern": "^(/|pages:/|query:)",
+                "description": "A sheet or index (/en/data/offers.json), a Structured Content collection (/en/data/collections/offers), the pages of a folder (pages:/en/stories/) or a GraphQL query (query:schemaName:event price:free)",
                 "title": "List"
               },
               "itemLink": {

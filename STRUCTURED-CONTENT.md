@@ -88,9 +88,9 @@ One hosted app for every site built from this base: `https://scdemos.github.io/f
 3. Rebrand with the `customer-demo` skill: map the customer's content to the types (and add types), edit the profile, schemas' enums, entries, collections, screens and templates, then rerun `tools/sc-setup`.
 4. Open the app with `?site=<org>/<site>`.
 
-## Query index (app)
+## Query index and GraphQL (app)
 
-`https://sc-api.aem.services/preview/<org>/<site>/query.json?q=schemaName:event location:"/en/locations/new-york"` returns the full nested JSON of every matching entry. GraphQL works too: `q={ results(q: "schemaName:offer") { data { path data } } }`. The app's location screen doesn't use it: it reads the events collection and keeps the events whose `location` is that entry.
+`https://sc-api.aem.services/preview/<org>/<site>/query.json?q=schemaName:event location:"/en/locations/new-york"` returns the full nested JSON of every matching entry. GraphQL works too: `q={ results(q: "schemaName:offer") { data { path data } } }`. The shared app (`frescopa-app`) lists the result of a query in any screen or Home row: `query:schemaName:event price:free` as its List in `/en/app/experience`, as the *Free events* row does. The index doesn't follow edits: reindex an entry after you change it (see *Publishing an entry*). The prototype app's location screen takes its events from the events collection, and its offers from a query on their `eyebrow` (`schemaName:offer eyebrow:"<city>"`).
 
 ## Demo script (10 minutes)
 
